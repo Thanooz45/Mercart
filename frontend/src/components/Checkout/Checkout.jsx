@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaLock, FaTruck } from "react-icons/fa";
 import Navbar from "../Navbar/Navbar";
+import BillPanel from "../BillPanel/BillPanel";
 import { apiUrl } from "../../api";
 import "./Checkout.css";
 
@@ -162,77 +163,36 @@ function Checkout() {
               <span>Your details are used to deliver this order securely.</span>
             </div>
           </section>
-          <aside className="checkout-right">
-            <div className="checkout-section-heading">
-              <span className="checkout-step">2</span>
-              <div>
-                <h2>Your order</h2>
-                <p>
-                  {cart.length} {cart.length === 1 ? "item" : "items"} in your
-                  bag
-                </p>
-              </div>
-            </div>
+          <div className="checkout-right">
             {loading ? (
-              <p className="checkout-loading">Loading your bag…</p>
+              <div className="checkout-loading" role="status">
+                Loading your bill…
+              </div>
             ) : !cart.length ? (
               <div className="checkout-empty">
                 Your bag is empty.
                 <button type="button" onClick={() => navigate("/products")}>
-                  Find something lovely
+                  Find something to add
                 </button>
               </div>
             ) : (
-              <div className="checkout-items">
-                {cart.map((item) => (
-                  <div className="summary-item" key={item.id}>
-                    <img src={item.image} alt="" />
-                    <div>
-                      <b>{item.name}</b>
-                      <small>Qty {item.quantity}</small>
-                    </div>
-                    <strong>
-                      ₹
-                      {(Number(item.price) * item.quantity).toLocaleString(
-                        "en-IN",
-                      )}
-                    </strong>
-                  </div>
-                ))}
-              </div>
+              <BillPanel
+                items={cart}
+                total={total}
+                title="Review your bill"
+                actionLabel="Continue to payment"
+                actionType="submit"
+                disabled={loading || !cart.length}
+                note="Payment is collected at delivery · Cash on Delivery"
+              >
+                {error && (
+                  <p className="checkout-error" role="alert">
+                    {error}
+                  </p>
+                )}
+              </BillPanel>
             )}
-            <div className="checkout-totals">
-              <div>
-                <span>Subtotal</span>
-                <b>₹{total.toLocaleString("en-IN")}</b>
-              </div>
-              <div>
-                <span>Delivery</span>
-                <b className="free-delivery">
-                  <FaTruck /> Free
-                </b>
-              </div>
-              <div className="checkout-grand-total">
-                <span>Total</span>
-                <strong>₹{total.toLocaleString("en-IN")}</strong>
-              </div>
-            </div>
-            {error && (
-              <p className="checkout-error" role="alert">
-                {error}
-              </p>
-            )}
-            <button
-              className="checkout-continue"
-              type="submit"
-              disabled={loading || !cart.length}
-            >
-              Continue to payment <span>→</span>
-            </button>
-            <p className="checkout-cod-note">
-              Payment is collected at delivery · Cash on Delivery
-            </p>
-          </aside>
+          </div>
         </form>
       </main>
     </>

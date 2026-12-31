@@ -7,6 +7,7 @@ import {
   FaTruck,
 } from "react-icons/fa";
 import Navbar, { notifyCartUpdated } from "../Navbar/Navbar";
+import BillPanel from "../BillPanel/BillPanel";
 import { apiUrl } from "../../api";
 import "./Cart.css";
 
@@ -127,7 +128,9 @@ function Cart() {
                     >
                       {item.name}
                     </button>
-                    <span className="cart-item-category">Everyday find</span>
+                    <span className="cart-item-category">
+                      Item on your bill
+                    </span>
                     <div className="cart-item-bottom">
                       <div className="quantity-box">
                         <button
@@ -168,30 +171,13 @@ function Cart() {
                 </article>
               ))}
             </section>
-            <aside className="cart-total">
-              <h2>Order summary</h2>
-              <div>
-                <span>Subtotal</span>
-                <b>₹{total.toLocaleString("en-IN")}</b>
-              </div>
-              <div>
-                <span>Delivery</span>
-                <b className="cart-free">
-                  <FaTruck /> Free
-                </b>
-              </div>
-              <div className="cart-total-line">
-                <span>Total</span>
-                <strong>₹{total.toLocaleString("en-IN")}</strong>
-              </div>
-              <button
-                className="checkout-btn"
-                onClick={() => navigate("/checkout")}
-              >
-                Continue to checkout <FaArrowRight />
-              </button>
-              <p>Cash on Delivery available</p>
-            </aside>
+            <BillPanel
+              items={cart}
+              total={total}
+              title="Your shopping bill"
+              actionLabel="Continue to checkout"
+              onAction={() => navigate("/checkout")}
+            />
           </div>
         )}
       </main>

@@ -1,60 +1,56 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaArrowRight, FaCheck, FaStar } from "react-icons/fa";
+import { FaArrowRight, FaSearch } from "react-icons/fa";
 import "./Hero.css";
 
 const Hero = () => {
   const navigate = useNavigate();
+  const [search, setSearch] = useState("");
+  const submit = (event) => {
+    event.preventDefault();
+    const query = search.trim();
+    navigate(`/products${query ? `?search=${encodeURIComponent(query)}` : ""}`);
+  };
   return (
     <section className="hero">
       <div className="hero-copy">
-        <span className="hero-tag">
-          <FaStar /> A little delight in every delivery
-        </span>
+        <span className="hero-tag">A clear bill. A good find.</span>
         <h1>
-          Good finds.
+          Good things,
           <br />
-          <em>Great everyday.</em>
+          priced clearly.
         </h1>
         <p>
-          From the things you need to the things you didn’t know you needed.
-          Find your next favourite right here.
+          Shop the things you need, see every price, and keep your running total
+          in view.
         </p>
-        <div className="hero-actions">
-          <button onClick={() => navigate("/products")}>
-            Explore the collection <FaArrowRight />
-          </button>
-          <button
-            className="hero-text-link"
-            onClick={() => navigate("/products?category=Home")}
-          >
-            Shop home essentials
-          </button>
-        </div>
-        <div className="hero-proof">
-          <span>
-            <i>
-              <FaCheck />
-            </i>{" "}
-            Curated for everyday
-          </span>
-          <span>
-            <i>
-              <FaCheck />
-            </i>{" "}
-            Free delivery
-          </span>
-        </div>
+        <form className="hero-search" role="search" onSubmit={submit}>
+          <FaSearch aria-hidden="true" />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="What are you looking for?"
+            aria-label="Search products"
+          />
+          <button type="submit">Search</button>
+        </form>
+        <button
+          className="hero-shop-link"
+          onClick={() => navigate("/products")}
+        >
+          Browse all products <FaArrowRight aria-hidden="true" />
+        </button>
       </div>
       <div className="hero-visual">
         <img
           src="https://images.pexels.com/photos/5632402/pexels-photo-5632402.jpeg?auto=compress&cs=tinysrgb&w=1200"
-          alt="A curated selection of lifestyle products"
+          alt="Everyday goods arranged for shopping"
         />
         <div className="hero-note">
-          <span>YOUR NEXT FAVOURITE</span>
-          <b>is waiting to be found.</b>
+          <span>THE MERCART WAY</span>
+          <b>Every item, every rupee, on the bill.</b>
         </div>
-        <div className="hero-orbit">M</div>
       </div>
     </section>
   );

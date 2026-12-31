@@ -54,8 +54,8 @@ const Home = () => {
           </span>
         </div>
       </section>
-      <CategorySection />
       <FeaturedProducts />
+      <CategorySection />
       <Footer />
     </div>
   );

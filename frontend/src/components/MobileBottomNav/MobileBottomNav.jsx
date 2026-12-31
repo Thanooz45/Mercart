@@ -2,7 +2,13 @@ import "./MobileBottomNav.css";
 
 import { Link, useLocation } from "react-router-dom";
 
-import { FaHome, FaHeart, FaShoppingCart, FaBox, FaUser } from "react-icons/fa";
+import {
+  FaHome,
+  FaHeart,
+  FaShoppingCart,
+  FaStore,
+  FaUser,
+} from "react-icons/fa";
 
 function MobileBottomNav() {
   const location = useLocation();
@@ -12,7 +18,7 @@ function MobileBottomNav() {
   } catch {
     signedIn = false;
   }
-  const hiddenRoutes = ["/", "/login", "/register"];
+  const hiddenRoutes = ["/login", "/register"];
 
   if (hiddenRoutes.includes(location.pathname) || !signedIn) {
     return null;
@@ -29,11 +35,19 @@ function MobileBottomNav() {
       </Link>
 
       <Link
+        to="/products"
+        className={location.pathname.startsWith("/products") ? "active" : ""}
+      >
+        <FaStore />
+        <span>Shop</span>
+      </Link>
+
+      <Link
         to="/wishlist"
         className={location.pathname === "/wishlist" ? "active" : ""}
       >
         <FaHeart />
-        <span>Wishlist</span>
+        <span>Saved</span>
       </Link>
 
       <Link
@@ -45,19 +59,11 @@ function MobileBottomNav() {
       </Link>
 
       <Link
-        to="/orders"
-        className={location.pathname === "/orders" ? "active" : ""}
-      >
-        <FaBox />
-        <span>Orders</span>
-      </Link>
-
-      <Link
         to="/profile"
         className={location.pathname === "/profile" ? "active" : ""}
       >
         <FaUser />
-        <span>Profile</span>
+        <span>Account</span>
       </Link>
     </div>
   );
