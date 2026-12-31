@@ -36,7 +36,7 @@
   color: #37475a;
   font-size: 14px;
   font-weight: 800;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .success-card h1 {

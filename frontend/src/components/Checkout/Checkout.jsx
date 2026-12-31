@@ -38,9 +38,15 @@ function Checkout() {
           return;
         }
         const data = await response.json();
-        if (response.ok) setCart(data);
+        if (!response.ok)
+          throw new Error(data.message || "Could not load your bill.");
+        setCart(data);
       })
-      .catch(() => setError("Couldn’t load your bag. Please try again."))
+      .catch((loadError) =>
+        setError(
+          loadError.message || "Couldn’t load your bag. Please try again.",
+        ),
+      )
       .finally(() => setLoading(false));
   }, [navigate]);
   const total = useMemo(

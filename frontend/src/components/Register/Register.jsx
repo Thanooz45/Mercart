@@ -170,7 +170,10 @@ const Register = () => {
           </form>
 
           {submitted && message && (
-            <p className={`auth-message ${isRegistered ? "success" : "error"}`}>
+            <p
+              className={`auth-message ${isRegistered ? "success" : "error"}`}
+              role={isRegistered ? "status" : "alert"}
+            >
               {message}
             </p>
           )}

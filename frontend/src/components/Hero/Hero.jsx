@@ -48,7 +48,7 @@ const Hero = () => {
           alt="Everyday goods arranged for shopping"
         />
         <div className="hero-note">
-          <span>THE MERCART WAY</span>
+          <span>Mercart promise</span>
           <b>Every item, every rupee, on the bill.</b>
         </div>
       </div>

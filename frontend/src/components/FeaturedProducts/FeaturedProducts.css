@@ -87,7 +87,7 @@
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 .featured-card h3 {
   min-height: 39px;

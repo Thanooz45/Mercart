@@ -54,12 +54,6 @@ function Login() {
       } else {
         setMessage(data.message || "Unable to login.");
         setMessageType("error");
-
-        if (data.message === "User not found") {
-          setTimeout(() => {
-            navigate("/register");
-          }, 1500);
-        }
       }
     } catch (error) {
       console.error(error);
@@ -153,7 +147,12 @@ function Login() {
           </form>
 
           {submitted && message && (
-            <p className={`auth-message ${messageType}`}>{message}</p>
+            <p
+              className={`auth-message ${messageType}`}
+              role={messageType === "error" ? "alert" : "status"}
+            >
+              {message}
+            </p>
           )}
 
           <p className="auth-switch">

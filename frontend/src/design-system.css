@@ -354,3 +354,107 @@ textarea {
     pointer-events: none;
   }
 }
+.navbar {
+  background: var(--white);
+}
+.navbar-logo small {
+  color: var(--muted);
+}
+.auth-page {
+  background: var(--paper);
+  color: var(--ink-indigo);
+}
+.auth-shell {
+  border-color: var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(30 36 96 / 9%);
+}
+.auth-showcase {
+  background: var(--ink-indigo);
+}
+.auth-brand {
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--ink-indigo);
+}
+.auth-brand svg {
+  color: var(--leaf);
+}
+.auth-kicker,
+.auth-heading p {
+  color: var(--leaf);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: none;
+}
+.auth-perks div {
+  border-color: rgb(255 255 255 / 20%);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 8%);
+}
+.auth-perks svg {
+  color: var(--marigold);
+}
+.auth-heading h2 {
+  color: var(--ink-indigo);
+  font-family: "Bricolage Grotesque", sans-serif;
+}
+.auth-heading span,
+.auth-switch {
+  color: var(--muted);
+}
+.auth-field label {
+  color: var(--ink-indigo);
+}
+.auth-field input {
+  border-color: var(--line);
+  border-radius: 6px;
+}
+.auth-field input:focus {
+  border-color: var(--ink-indigo);
+  box-shadow: 0 0 0 3px rgb(30 36 96 / 12%);
+}
+.auth-submit {
+  border-color: var(--ink-indigo);
+  background: var(--ink-indigo);
+  color: var(--white);
+}
+.auth-submit:hover {
+  background: #303a8a;
+}
+.auth-switch button {
+  color: var(--leaf);
+}
+.auth-message.error {
+  color: var(--chilli);
+}
+.auth-message.success {
+  color: var(--leaf);
+}
+.bill-grand-total strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.products-eyebrow,
+.eyebrow,
+.store-product-category,
+.featured-category,
+.cart-item-category,
+.auth-kicker,
+.auth-heading > p {
+  text-transform: none;
+  letter-spacing: 0;
+}
+@media (min-width: 1200px) {
+  .featured-grid > .featured-card:first-child {
+    grid-column: span 2;
+  }
+  .featured-grid > .featured-card:first-child .featured-card-media {
+    height: 280px;
+  }
+}
+@media (max-width: 768px) {
+  body:has(.bill-panel.is-expanded) .assistant-root {
+    display: none;
+  }
+}

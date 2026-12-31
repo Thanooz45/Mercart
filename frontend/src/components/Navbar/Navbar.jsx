@@ -34,7 +34,12 @@ const Navbar = () => {
     } catch {
       setName("");
     }
+    const storedUser = localStorage.getItem("user");
     const refreshCart = async () => {
+      if (!storedUser) {
+        setCartCount(0);
+        return;
+      }
       try {
         const response = await fetch(apiUrl("/api/cart"), {
           credentials: "include",

@@ -25,7 +25,8 @@ function Cart() {
         return;
       }
       const data = await res.json();
-      if (res.ok) setCart(data);
+      if (!res.ok) throw new Error(data.message || "Could not load your bag.");
+      setCart(data);
     } catch {
       setNotice("Couldn’t load your bag. Please refresh and try again.");
     } finally {

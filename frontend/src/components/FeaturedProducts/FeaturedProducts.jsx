@@ -6,12 +6,17 @@ import "./FeaturedProducts.css";
 
 function FeaturedProducts() {
   const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const navigate = useNavigate();
   useEffect(() => {
     fetch(apiUrl("/api/products"))
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setProducts(data.slice(0, 4)))
-      .catch(() => {});
+      .then(async (res) => {
+        if (!res.ok) throw new Error("Could not load products");
+        setProducts((await res.json()).slice(0, 4));
+      })
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
   }, []);
   return (
     <section className="featured-products">
@@ -27,7 +32,15 @@ function FeaturedProducts() {
           Shop all finds <FaArrowRight />
         </button>
       </div>
-      {products.length ? (
+      {loading ? (
+        <div className="featured-empty" role="status">
+          Loading products…
+        </div>
+      ) : error ? (
+        <div className="featured-empty" role="alert">
+          Products could not load. Please refresh to try again.
+        </div>
+      ) : products.length ? (
         <div className="featured-grid">
           {products.map((product, index) => (
             <Link
@@ -37,7 +50,7 @@ function FeaturedProducts() {
             >
               <div className="featured-card-media">
                 <span className="featured-tag">
-                  {product.is_sample ? "SAMPLE PRODUCT" : product.category}
+                  {product.is_sample ? "Sample item" : product.category}
                 </span>
                 <img src={product.image} alt={product.name} loading="lazy" />
                 <span className="featured-quick">

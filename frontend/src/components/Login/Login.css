@@ -10,9 +10,7 @@
   align-items: center;
   justify-content: center;
   padding: 32px;
-  background:
-    linear-gradient(120deg, rgba(255, 153, 0, 0.14), transparent 34%),
-    linear-gradient(300deg, rgba(19, 25, 33, 0.1), transparent 38%), #f6f7fb;
+  background: #f3f5f8;
   color: #111827;
 }
 
@@ -35,11 +33,7 @@
   justify-content: space-between;
   min-width: 0;
   padding: 36px;
-  background:
-    linear-gradient(rgba(17, 24, 39, 0.55), rgba(17, 24, 39, 0.78)),
-    url("https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=1200&q=80");
-  background-size: cover;
-  background-position: center;
+  background: #1e2460;
   color: #fff;
 }
 
@@ -72,7 +66,7 @@
   color: #ffd49a;
   font-size: 14px;
   font-weight: 800;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .auth-showcase-copy h1 {
@@ -102,7 +96,6 @@
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(8px);
   color: #fff;
   font-weight: 700;
 }
@@ -129,7 +122,7 @@
   color: #e65f00;
   font-size: 14px;
   font-weight: 800;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .auth-heading h2 {

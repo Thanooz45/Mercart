@@ -136,29 +136,29 @@
 }
 @media (max-width: 420px) {
   .hero {
-    gap: 22px;
-    padding: 28px 18px 24px;
+    gap: 14px;
+    padding: 18px 18px 20px;
+  }
+  .hero-visual {
+    display: none;
   }
   .hero-copy h1 {
-    font-size: 43px;
+    margin: 12px 0 8px;
+    font-size: 39px;
   }
   .hero-copy > p {
-    font-size: 14px;
+    font-size: 13px;
+    line-height: 1.45;
   }
   .hero-search {
-    height: 48px;
-    margin-top: 18px;
+    height: 44px;
+    margin-top: 12px;
   }
   .hero-search button {
     padding: 0 13px;
   }
-  .hero-visual > img {
-    height: 190px;
-  }
-  .hero-note {
-    right: 8px;
-    bottom: 9px;
-    max-width: 220px;
-    padding: 11px 12px;
+  .hero-shop-link {
+    margin-top: 10px;
+    font-size: 13px;
   }
 }

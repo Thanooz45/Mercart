@@ -197,3 +197,23 @@
     transition: none;
   }
 }
+
+.bill-total-value {
+  display: inline-block;
+  animation: bill-total-print 0.2s ease-out;
+}
+@keyframes bill-total-print {
+  from {
+    opacity: 0.55;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bill-total-value {
+    animation: none;
+  }
+}

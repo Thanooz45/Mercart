@@ -35,7 +35,7 @@
   color: #d99570;
   font-size: 9px;
   letter-spacing: 0.13em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 .footer-links {
   margin: 0;

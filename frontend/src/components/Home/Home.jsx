@@ -11,6 +11,7 @@ import "./Home.css";
 const Home = () => {
   const [user, setUser] = useState(null);
   useEffect(() => {
+    if (!localStorage.getItem("user")) return;
     fetch(apiUrl("/api/user/profile"), { credentials: "include" })
       .then(async (response) => {
         if (response.ok) setUser(await response.json());
@@ -21,6 +22,8 @@ const Home = () => {
     <div className="home-page">
       <Navbar user={user} />
       <Hero />
+
+      <FeaturedProducts />
       <section className="promise-strip">
         <div>
           <FaBoxOpen />
@@ -54,7 +57,6 @@ const Home = () => {
           </span>
         </div>
       </section>
-      <FeaturedProducts />
       <CategorySection />
       <Footer />
     </div>

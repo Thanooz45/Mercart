@@ -173,7 +173,7 @@ function ProductDetails() {
         <section className="product-details-shell">
           <div className="product-details-image-panel">
             <span className="details-photo-label">
-              {product.is_sample ? "SAMPLE PRODUCT" : "MERCART PRODUCT"}
+              {product.is_sample ? "Sample item" : "MERCART PRODUCT"}
             </span>
             <img src={product.image} alt={product.name} />
           </div>

@@ -44,7 +44,7 @@ function BillPanel({
       <div className="bill-panel-content">
         <div className="bill-heading">
           <div>
-            <span className="bill-label">THE RUNNING BILL</span>
+            <span className="bill-label">Running bill</span>
             <h2>{title}</h2>
           </div>
           <span className="bill-count">{itemCount}</span>
@@ -78,7 +78,9 @@ function BillPanel({
           </div>
           <div className="bill-grand-total">
             <span>Total</span>
-            <strong>{money(total)}</strong>
+            <strong key={total} className="bill-total-value">
+              {money(total)}
+            </strong>
           </div>
         </div>
         {actionLabel && (
