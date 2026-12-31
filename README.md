@@ -25,14 +25,14 @@ Create or update a Render Web Service using the `backend` directory as its root.
 
 Set these environment variables in Render:
 
-| Variable | Value |
-| --- | --- |
-| `DATABASE_URL` | Neon PostgreSQL connection string (use the rotated password if an earlier one was exposed) |
-| `CLIENT_ORIGIN` | `https://mercart-pi.vercel.app` |
-| `JWT_SECRET` | A long, random secret |
-| `JWT_EXPIRES_IN` | `1d` |
-| `GROQ_API_KEY` | Your Groq API key |
-| `GROQ_MODEL` | `openai/gpt-oss-120b` |
+| Variable         | Value                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`   | Neon PostgreSQL connection string (use the rotated password if an earlier one was exposed) |
+| `CLIENT_ORIGIN`  | `https://mercart-pi.vercel.app`                                                            |
+| `JWT_SECRET`     | A long, random secret                                                                      |
+| `JWT_EXPIRES_IN` | `1d`                                                                                       |
+| `GROQ_API_KEY`   | Your Groq API key                                                                          |
+| `GROQ_MODEL`     | `openai/gpt-oss-120b`                                                                      |
 
 Render provides `PORT`; leave it unset. The old `DB_HOST`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` settings are not used by this PostgreSQL version.
 
@@ -43,13 +43,13 @@ Keep the existing Vercel project and set its Root Directory to `frontend`.
 - Framework preset: Vite
 - Build command: `npm run build`
 - Output directory: `dist`
-- Environment variable: `VITE_API_BASE_URL=https://<your-render-service>.onrender.com`
+- Environment variable: `BACKEND_URL=https://<your-render-service>.onrender.com`
 
-Use the public URL shown for the Render service, then redeploy the frontend. The backend's `CLIENT_ORIGIN` must match the Vercel site URL exactly, without a trailing slash.
+The Vercel rewrite sends `/api/*` to the Render backend through the storefront origin, so leave `VITE_API_BASE_URL` unset. Set `BACKEND_URL` to the public URL shown for the Render service, then redeploy the frontend. The backend's `CLIENT_ORIGIN` must match the Vercel site URL exactly, without a trailing slash.
 
 ## Neon database
 
-Run `backend/schema.sql` in the Neon SQL Editor once to create the tables and sample catalog. It is safe to rerun: it adds missing order delivery columns and inserts sample products only when the catalog is empty.
+Run `backend/schema.sql` in the Neon SQL Editor once to create the tables and sample catalog. It is safe to rerun: it adds missing columns, protects order history from product deletion, and inserts 32 marked sample products by name and category without removing existing products. The original demo products are marked as samples too.
 
 ## Run locally
 
@@ -71,7 +71,7 @@ npm install
 npm run dev
 ```
 
-By default, Vite uses `http://localhost:5173` and the backend uses port `5000`. If the API runs on another port, set `VITE_API_BASE_URL` in `frontend/.env.local`.
+By default, Vite uses `http://localhost:5173` and the backend uses port `5000`. If the API runs on another port, set `VITE_API_PROXY_TARGET` in `frontend/.env.local`; browser requests still use the same-origin `/api` path.
 
 ## Notes
 

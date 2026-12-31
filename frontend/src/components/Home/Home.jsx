@@ -12,13 +12,52 @@ const Home = () => {
   const [user, setUser] = useState(null);
   useEffect(() => {
     fetch(apiUrl("/api/user/profile"), { credentials: "include" })
-      .then(async (response) => { if (response.ok) setUser(await response.json()); })
+      .then(async (response) => {
+        if (response.ok) setUser(await response.json());
+      })
       .catch(() => {});
   }, []);
-  return <div className="home-page">
-    <Navbar user={user}/><Hero/>
-    <section className="promise-strip"><div><FaBoxOpen/><span><b>Free delivery</b><small>On every order</small></span></div><i/><div><FaHeart/><span><b>Save what you love</b><small>Your favourites, together</small></span></div><i/><div><FaLock/><span><b>Checkout with ease</b><small>Cash on Delivery available</small></span></div><i/><div><FaRegSmile/><span><b>Here to help</b><small>Ask our shopping assistant</small></span></div></section>
-    <CategorySection/><FeaturedProducts/><Footer/>
-  </div>;
+  return (
+    <div className="home-page">
+      <Navbar user={user} />
+      <Hero />
+      <section className="promise-strip">
+        <div>
+          <FaBoxOpen />
+          <span>
+            <b>Free delivery</b>
+            <small>On every order</small>
+          </span>
+        </div>
+        <i />
+        <div>
+          <FaHeart />
+          <span>
+            <b>Save what you love</b>
+            <small>Your favourites, together</small>
+          </span>
+        </div>
+        <i />
+        <div>
+          <FaLock />
+          <span>
+            <b>Checkout with ease</b>
+            <small>Cash on Delivery available</small>
+          </span>
+        </div>
+        <i />
+        <div>
+          <FaRegSmile />
+          <span>
+            <b>Here to help</b>
+            <small>Ask our shopping assistant</small>
+          </span>
+        </div>
+      </section>
+      <CategorySection />
+      <FeaturedProducts />
+      <Footer />
+    </div>
+  );
 };
 export default Home;

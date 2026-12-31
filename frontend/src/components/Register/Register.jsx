@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaEye, FaEyeSlash, FaGift, FaShoppingBag, FaShieldAlt, FaTruck } from "react-icons/fa";
+import {
+  FaEye,
+  FaEyeSlash,
+  FaGift,
+  FaShoppingBag,
+  FaShieldAlt,
+  FaTruck,
+} from "react-icons/fa";
 import { apiUrl } from "../../api";
 import "./Register.css";
 
@@ -64,7 +71,11 @@ const Register = () => {
     <main className="auth-page">
       <section className="auth-shell">
         <aside className="auth-showcase">
-          <button className="auth-brand" onClick={() => navigate("/")} type="button">
+          <button
+            className="auth-brand"
+            onClick={() => navigate("/")}
+            type="button"
+          >
             <FaShoppingBag aria-hidden="true" />
             <span>Mercart</span>
           </button>
@@ -148,7 +159,9 @@ const Register = () => {
                   {showPassword ? <FaEyeSlash /> : <FaEye />}
                 </button>
               </div>
-              <small>Use 8+ characters with uppercase, number, and symbol.</small>
+              <small>
+                Use 8+ characters with uppercase, number, and symbol.
+              </small>
             </div>
 
             <button className="auth-submit" type="submit" disabled={loading}>

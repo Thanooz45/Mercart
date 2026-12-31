@@ -1,2 +1,72 @@
-.home-page{width:100%;min-height:100vh;background:#fff}.promise-strip{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:19px 9%;border-bottom:1px solid #ecefe9;background:#fff}.promise-strip>div{display:flex;align-items:center;gap:10px}.promise-strip>div>svg{color:#37475a;font-size:16px}.promise-strip span{display:grid;gap:3px}.promise-strip b{color:#131921;font-size:10px}.promise-strip small{color:#8b958d;font-size:9px}.promise-strip>i{width:1px;height:28px;background:#e8ece6}@media(max-width:720px){.promise-strip{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;padding:17px 22px}.promise-strip>i{display:none}.promise-strip>div{gap:8px}.promise-strip>div>svg{font-size:14px}.promise-strip b{font-size:9px}.promise-strip small{font-size:8px}}
-.promise-strip{background:#fff}.promise-strip>div>svg{color:#37475a}.promise-strip b{color:#232f3e}
+.home-page {
+  width: 100%;
+  min-height: 100vh;
+  background: #fff;
+}
+.promise-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 19px 9%;
+  border-bottom: 1px solid #ecefe9;
+  background: #fff;
+}
+.promise-strip > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.promise-strip > div > svg {
+  color: #37475a;
+  font-size: 16px;
+}
+.promise-strip span {
+  display: grid;
+  gap: 3px;
+}
+.promise-strip b {
+  color: #131921;
+  font-size: 10px;
+}
+.promise-strip small {
+  color: #8b958d;
+  font-size: 9px;
+}
+.promise-strip > i {
+  width: 1px;
+  height: 28px;
+  background: #e8ece6;
+}
+@media (max-width: 720px) {
+  .promise-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 12px;
+    padding: 17px 22px;
+  }
+  .promise-strip > i {
+    display: none;
+  }
+  .promise-strip > div {
+    gap: 8px;
+  }
+  .promise-strip > div > svg {
+    font-size: 14px;
+  }
+  .promise-strip b {
+    font-size: 9px;
+  }
+  .promise-strip small {
+    font-size: 8px;
+  }
+}
+.promise-strip {
+  background: #fff;
+}
+.promise-strip > div > svg {
+  color: #37475a;
+}
+.promise-strip b {
+  color: #232f3e;
+}

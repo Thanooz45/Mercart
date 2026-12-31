@@ -40,7 +40,11 @@ function ProductCard({ product, wishlisted, refreshWishlist }) {
         navigate("/login");
       } else {
         const data = await response.json();
-        setNotice(response.status === 401 ? "Sign in to save favourites" : data.message || "Could not update wishlist");
+        setNotice(
+          response.status === 401
+            ? "Sign in to save favourites"
+            : data.message || "Could not update wishlist",
+        );
         window.setTimeout(() => setNotice(""), 2400);
       }
     } catch (err) {
@@ -67,13 +71,18 @@ function ProductCard({ product, wishlisted, refreshWishlist }) {
       });
 
       const data = await response.json();
-      if (response.ok) { notifyCartUpdated(); setNotice("Added to your bag"); }
-      else if (response.status === 401) navigate("/login");
+      if (response.ok) {
+        notifyCartUpdated();
+        setNotice("Added to your bag");
+      } else if (response.status === 401) navigate("/login");
       else setNotice(data.message || "Could not add item");
       window.setTimeout(() => setNotice(""), 2400);
     } catch (err) {
-      console.error(err); setNotice("Could not reach the store");
-    } finally { setAdding(false); }
+      console.error(err);
+      setNotice("Could not reach the store");
+    } finally {
+      setAdding(false);
+    }
   };
 
   return (
@@ -95,6 +104,9 @@ function ProductCard({ product, wishlisted, refreshWishlist }) {
             className="store-product-image"
             loading="lazy"
           />
+          {product.is_sample && (
+            <span className="product-sample-marker">Sample product</span>
+          )}
         </div>
 
         <div className="store-product-info">
@@ -104,14 +116,26 @@ function ProductCard({ product, wishlisted, refreshWishlist }) {
 
           <p className="store-product-category">{product.category}</p>
 
-          <span className="store-product-price">₹{Number(product.price).toLocaleString("en-IN")}</span>
+          <span className="store-product-price">
+            ₹{Number(product.price).toLocaleString("en-IN")}
+          </span>
         </div>
       </Link>
 
-      <button className="store-cart-btn" onClick={addToCart} type="button" disabled={adding}>
-        <FaShoppingCart aria-hidden="true" /> {adding ? "Adding…" : "Add to bag"}
+      <button
+        className="store-cart-btn"
+        onClick={addToCart}
+        type="button"
+        disabled={adding}
+      >
+        <FaShoppingCart aria-hidden="true" />{" "}
+        {adding ? "Adding…" : "Add to bag"}
       </button>
-      {notice && <div className="product-card-notice" role="status">{notice}</div>}
+      {notice && (
+        <div className="product-card-notice" role="status">
+          {notice}
+        </div>
+      )}
     </article>
   );
 }

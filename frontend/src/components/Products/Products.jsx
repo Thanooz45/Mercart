@@ -46,7 +46,9 @@ function Products() {
         await fetchWishlist();
       } catch (err) {
         console.error(err);
-      } finally { setLoading(false); }
+      } finally {
+        setLoading(false);
+      }
     };
 
     fetchData();
@@ -76,16 +78,91 @@ function Products() {
 
       <main className="products">
         <div className="products-header">
-          <div><span className="products-eyebrow">A little something for everyone</span><h1>Explore the collection</h1><p>{loading ? "Finding the good stuff…" : `${filteredProducts.length} thoughtful ${filteredProducts.length === 1 ? "find" : "finds"} to explore`}</p></div>
+          <div>
+            <span className="products-eyebrow">
+              A little something for everyone
+            </span>
+            <h1>Explore the collection</h1>
+            <p>
+              {loading
+                ? "Finding the good stuff…"
+                : `${filteredProducts.length} thoughtful ${filteredProducts.length === 1 ? "find" : "finds"} to explore`}
+            </p>
+          </div>
         </div>
         <div className="products-controls">
-          <div className="products-top"><input type="search" placeholder="Search by product or category…" className="search-box" value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Filter products" /></div>
-          <select value={sortBy} onChange={(event) => setSortBy(event.target.value)} className="sort-select" aria-label="Sort products">
-            <option value="">Featured first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option>
+          <div className="products-top">
+            <input
+              type="search"
+              placeholder="Search by product or category…"
+              className="search-box"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              aria-label="Filter products"
+            />
+          </div>
+          <select
+            value={sortBy}
+            onChange={(event) => setSortBy(event.target.value)}
+            className="sort-select"
+            aria-label="Sort products"
+          >
+            <option value="">Featured first</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
           </select>
         </div>
-        <div className="category-bar" aria-label="Filter by category">{["All", "Electronics", "Fashion", "Home", "Sports", "Books"].map((cat) => <button key={cat} className={category === cat ? "active" : ""} onClick={() => { setCategory(cat); navigate(cat === "All" ? (search ? `/products?search=${encodeURIComponent(search)}` : "/products") : `/products?category=${encodeURIComponent(cat)}${search ? `&search=${encodeURIComponent(search)}` : ""}`); }}>{cat}</button>)}</div>
-        <div className="products-grid">{loading ? <div className="products-empty">Loading products…</div> : filteredProducts.length === 0 ? <div className="products-empty">{products.length ? "No finds match your search just yet." : "We couldn’t load the collection. Please try again."}<button onClick={() => { setSearch(""); setCategory("All"); navigate("/products"); }}>Clear filters</button></div> : filteredProducts.map((product) => <ProductCard key={product.id} product={product} wishlisted={wishlist.includes(product.id)} refreshWishlist={fetchWishlist} />)}</div>
+        <div className="category-bar" aria-label="Filter by category">
+          {["All", "Electronics", "Fashion", "Home", "Sports", "Books"].map(
+            (cat) => (
+              <button
+                key={cat}
+                className={category === cat ? "active" : ""}
+                onClick={() => {
+                  setCategory(cat);
+                  navigate(
+                    cat === "All"
+                      ? search
+                        ? `/products?search=${encodeURIComponent(search)}`
+                        : "/products"
+                      : `/products?category=${encodeURIComponent(cat)}${search ? `&search=${encodeURIComponent(search)}` : ""}`,
+                  );
+                }}
+              >
+                {cat}
+              </button>
+            ),
+          )}
+        </div>
+        <div className="products-grid">
+          {loading ? (
+            <div className="products-empty">Loading products…</div>
+          ) : filteredProducts.length === 0 ? (
+            <div className="products-empty">
+              {products.length
+                ? "No finds match your search just yet."
+                : "We couldn’t load the collection. Please try again."}
+              <button
+                onClick={() => {
+                  setSearch("");
+                  setCategory("All");
+                  navigate("/products");
+                }}
+              >
+                Clear filters
+              </button>
+            </div>
+          ) : (
+            filteredProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                wishlisted={wishlist.includes(product.id)}
+                refreshWishlist={fetchWishlist}
+              />
+            ))
+          )}
+        </div>
       </main>
     </>
   );

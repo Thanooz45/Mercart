@@ -23,7 +23,6 @@ function App() {
     <BrowserRouter>
       <>
         <Routes>
-
           {/* Public Routes */}
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
@@ -117,7 +116,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
         </Routes>
 
         <MobileBottomNav />

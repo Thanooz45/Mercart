@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaEye, FaEyeSlash, FaShoppingBag, FaShieldAlt, FaTruck } from "react-icons/fa";
+import {
+  FaEye,
+  FaEyeSlash,
+  FaShoppingBag,
+  FaShieldAlt,
+  FaTruck,
+} from "react-icons/fa";
 import { apiUrl } from "../../api";
 import "./Login.css";
 
@@ -68,7 +74,11 @@ function Login() {
     <main className="auth-page">
       <section className="auth-shell">
         <aside className="auth-showcase">
-          <button className="auth-brand" onClick={() => navigate("/")} type="button">
+          <button
+            className="auth-brand"
+            onClick={() => navigate("/")}
+            type="button"
+          >
             <FaShoppingBag aria-hidden="true" />
             <span>Mercart</span>
           </button>

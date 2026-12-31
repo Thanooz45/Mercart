@@ -27,7 +27,9 @@ function Success() {
           </p>
 
           {orderId && <h3>Order ID: #{orderId}</h3>}
-          {total !== undefined && <h4>Order Total: ₹{Number(total).toLocaleString("en-IN")}</h4>}
+          {total !== undefined && (
+            <h4>Order Total: ₹{Number(total).toLocaleString("en-IN")}</h4>
+          )}
 
           <div className="success-actions">
             <button onClick={() => navigate("/orders")} type="button">

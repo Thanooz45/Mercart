@@ -15,12 +15,9 @@ const Profile = () => {
   useEffect(() => {
     const getProfile = async () => {
       try {
-        const response = await fetch(
-          apiUrl("/api/user/profile"),
-          {
-            credentials: "include",
-          }
-        );
+        const response = await fetch(apiUrl("/api/user/profile"), {
+          credentials: "include",
+        });
 
         const data = await response.json();
 
@@ -47,27 +44,16 @@ const Profile = () => {
 
           <div className="profile-field">
             <label>Name</label>
-            <input
-              type="text"
-              value={user.name}
-              readOnly
-            />
+            <input type="text" value={user.name} readOnly />
           </div>
 
           <div className="profile-field">
             <label>Email</label>
-            <input
-              type="text"
-              value={user.email}
-              readOnly
-            />
+            <input type="text" value={user.email} readOnly />
           </div>
 
           <div className="profile-buttons">
-            <button
-              className="home-btn"
-              onClick={() => navigate("/home")}
-            >
+            <button className="home-btn" onClick={() => navigate("/home")}>
               ← Back to Home
             </button>
 
