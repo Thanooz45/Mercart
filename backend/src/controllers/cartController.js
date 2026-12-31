@@ -42,6 +42,79 @@ const addToCart = async (req, res) => {
   }
 };
 
+const addManyToCart = async (req, res) => {
+  const items = req.body?.items;
+  if (
+    !Array.isArray(items) ||
+    items.length < 1 ||
+    items.length > 40 ||
+    items.some(
+      (item) =>
+        !item ||
+        !isPositiveIntegerId(item.productId) ||
+        !isValidQuantity(item.quantity) ||
+        Object.keys(item).some(
+          (key) => !["productId", "quantity"].includes(key),
+        ),
+    )
+  ) {
+    return res
+      .status(400)
+      .json({ message: "Add between 1 and 40 valid products to your bag." });
+  }
+
+  let client;
+  try {
+    client = await db.connect();
+    await client.query("BEGIN");
+    const ids = items.map((item) => String(item.productId));
+    const { rows } = await client.query(
+      "SELECT id FROM products WHERE id = ANY($1::bigint[]) FOR SHARE",
+      [ids],
+    );
+    const available = new Set(rows.map((row) => String(row.id)));
+    if (ids.some((id) => !available.has(id))) {
+      await client.query("ROLLBACK");
+      return res
+        .status(404)
+        .json({ message: "One or more products are no longer available." });
+    }
+
+    for (const item of items) {
+      const result = await client.query(
+        `INSERT INTO cart (user_id, product_id, quantity)
+         VALUES ($1, $2, $3)
+         ON CONFLICT (user_id, product_id) DO UPDATE
+         SET quantity = cart.quantity + EXCLUDED.quantity
+         WHERE cart.quantity + EXCLUDED.quantity <= 99
+         RETURNING id`,
+        [req.user.id, item.productId, item.quantity],
+      );
+      if (!result.rowCount) {
+        await client.query("ROLLBACK");
+        return res
+          .status(409)
+          .json({
+            message:
+              "A cart item cannot exceed 99 units. No products were added.",
+          });
+      }
+    }
+    await client.query("COMMIT");
+    return res.status(201).json({ message: "Your bag was added to the cart." });
+  } catch (error) {
+    try {
+      await client.query("ROLLBACK");
+    } catch {}
+    console.error("Bulk cart add failed:", error.message);
+    return res
+      .status(500)
+      .json({ message: "Could not add that bag to your cart." });
+  } finally {
+    client?.release();
+  }
+};
+
 const getCart = async (req, res) => {
   try {
     const { rows } = await db.query(
@@ -104,4 +177,10 @@ const removeFromCart = async (req, res) => {
   }
 };
 
-module.exports = { addToCart, getCart, updateCart, removeFromCart };
+module.exports = {
+  addToCart,
+  addManyToCart,
+  getCart,
+  updateCart,
+  removeFromCart,
+};

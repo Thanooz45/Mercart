@@ -5,6 +5,7 @@ const authMiddleware = require("../middleware/authMiddleware");
 
 const {
   addToCart,
+  addManyToCart,
   getCart,
   updateCart,
   removeFromCart,
@@ -18,6 +19,7 @@ router.get("/test", (req, res) => {
 
 // Protected Routes
 router.post("/", authMiddleware, addToCart);
+router.post("/bulk", authMiddleware, addManyToCart);
 router.get("/", authMiddleware, getCart);
 router.put("/:id", authMiddleware, updateCart);
 router.delete("/:id", authMiddleware, removeFromCart);

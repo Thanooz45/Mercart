@@ -4,6 +4,7 @@ import Navbar from "../Navbar/Navbar";
 import Hero from "../Hero/Hero";
 import CategorySection from "../CategorySection/CategorySection";
 import FeaturedProducts from "../FeaturedProducts/FeaturedProducts";
+import BudgetBagBuilder from "../BudgetBagBuilder/BudgetBagBuilder";
 import Footer from "../Footer/Footer";
 import { apiUrl } from "../../api";
 import "./Home.css";
@@ -22,7 +23,7 @@ const Home = () => {
     <div className="home-page">
       <Navbar user={user} />
       <Hero />
-
+      <BudgetBagBuilder />
       <FeaturedProducts />
       <section className="promise-strip">
         <div>
