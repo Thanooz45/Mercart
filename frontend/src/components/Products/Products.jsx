@@ -11,6 +11,7 @@ function Products() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [sortBy, setSortBy] = useState("");
+  const [loading, setLoading] = useState(true);
 
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -45,7 +46,7 @@ function Products() {
         await fetchWishlist();
       } catch (err) {
         console.error(err);
-      }
+      } finally { setLoading(false); }
     };
 
     fetchData();
@@ -73,78 +74,19 @@ function Products() {
     <>
       <Navbar />
 
-      <div className="products">
+      <main className="products">
         <div className="products-header">
-          <h1>Explore Products</h1>
-          <p>{filteredProducts.length} Products Available</p>
+          <div><span className="products-eyebrow">A little something for everyone</span><h1>Explore the collection</h1><p>{loading ? "Finding the good stuff…" : `${filteredProducts.length} thoughtful ${filteredProducts.length === 1 ? "find" : "finds"} to explore`}</p></div>
         </div>
-
-        <div className="products-top">
-          <input
-            type="text"
-            placeholder="Search products..."
-            className="search-box"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-
-        <div className="sort-container">
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            className="sort-select"
-          >
-            <option value="">Sort By</option>
-            <option value="low">Price: Low to High</option>
-            <option value="high">Price: High to Low</option>
+        <div className="products-controls">
+          <div className="products-top"><input type="search" placeholder="Search by product or category…" className="search-box" value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Filter products" /></div>
+          <select value={sortBy} onChange={(event) => setSortBy(event.target.value)} className="sort-select" aria-label="Sort products">
+            <option value="">Featured first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option>
           </select>
         </div>
-
-        <div className="category-bar">
-          {[
-            "All",
-            "Electronics",
-            "Fashion",
-            "Home",
-            "Sports",
-            "Books",
-          ].map((cat) => (
-            <button
-              key={cat}
-              className={category === cat ? "active" : ""}
-              onClick={() => {
-                setCategory(cat);
-
-                if (cat === "All") {
-                  navigate("/products");
-                } else {
-                  navigate(
-                    `/products?category=${encodeURIComponent(cat)}`
-                  );
-                }
-              }}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        <div className="products-grid">
-          {filteredProducts.length === 0 ? (
-            <h2>No products found.</h2>
-          ) : (
-            filteredProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                wishlisted={wishlist.includes(product.id)}
-                refreshWishlist={fetchWishlist}
-              />
-            ))
-          )}
-        </div>
-      </div>
+        <div className="category-bar" aria-label="Filter by category">{["All", "Electronics", "Fashion", "Home", "Sports", "Books"].map((cat) => <button key={cat} className={category === cat ? "active" : ""} onClick={() => { setCategory(cat); navigate(cat === "All" ? (search ? `/products?search=${encodeURIComponent(search)}` : "/products") : `/products?category=${encodeURIComponent(cat)}${search ? `&search=${encodeURIComponent(search)}` : ""}`); }}>{cat}</button>)}</div>
+        <div className="products-grid">{loading ? <div className="products-empty">Loading products…</div> : filteredProducts.length === 0 ? <div className="products-empty">{products.length ? "No finds match your search just yet." : "We couldn’t load the collection. Please try again."}<button onClick={() => { setSearch(""); setCategory("All"); navigate("/products"); }}>Clear filters</button></div> : filteredProducts.map((product) => <ProductCard key={product.id} product={product} wishlisted={wishlist.includes(product.id)} refreshWishlist={fetchWishlist} />)}</div>
+      </main>
     </>
   );
 }

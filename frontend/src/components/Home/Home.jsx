@@ -1,62 +1,24 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-
+import { FaBoxOpen, FaHeart, FaLock, FaRegSmile } from "react-icons/fa";
 import Navbar from "../Navbar/Navbar";
 import Hero from "../Hero/Hero";
 import CategorySection from "../CategorySection/CategorySection";
 import FeaturedProducts from "../FeaturedProducts/FeaturedProducts";
 import Footer from "../Footer/Footer";
 import { apiUrl } from "../../api";
-
 import "./Home.css";
 
 const Home = () => {
-  const navigate = useNavigate();
-
   const [user, setUser] = useState(null);
-
   useEffect(() => {
-    const getProfile = async () => {
-      try {
-        const response = await fetch(
-          apiUrl("/api/user/profile"),
-          {
-            credentials: "include",
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          navigate("/login");
-          return;
-        }
-
-        setUser(data);
-      } catch (err) {
-        console.log(err);
-        navigate("/login");
-      }
-    };
-
-    getProfile();
-  }, [navigate]);
-
-  return (
-    <div className="home-page">
-
-      <Navbar user={user} />
-
-      <Hero />
-
-      <CategorySection />
-
-      <FeaturedProducts />
-
-      <Footer />
-
-    </div>
-  );
+    fetch(apiUrl("/api/user/profile"), { credentials: "include" })
+      .then(async (response) => { if (response.ok) setUser(await response.json()); })
+      .catch(() => {});
+  }, []);
+  return <div className="home-page">
+    <Navbar user={user}/><Hero/>
+    <section className="promise-strip"><div><FaBoxOpen/><span><b>Free delivery</b><small>On every order</small></span></div><i/><div><FaHeart/><span><b>Save what you love</b><small>Your favourites, together</small></span></div><i/><div><FaLock/><span><b>Checkout with ease</b><small>Cash on Delivery available</small></span></div><i/><div><FaRegSmile/><span><b>Here to help</b><small>Ask our shopping assistant</small></span></div></section>
+    <CategorySection/><FeaturedProducts/><Footer/>
+  </div>;
 };
-
 export default Home;

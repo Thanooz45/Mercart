@@ -1,9 +1,14 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FaHeart, FaRegHeart, FaShoppingCart } from "react-icons/fa";
 import { apiUrl } from "../../api";
+import { useState } from "react";
+import { notifyCartUpdated } from "../Navbar/Navbar";
 import "./ProductCard.css";
 
 function ProductCard({ product, wishlisted, refreshWishlist }) {
+  const navigate = useNavigate();
+  const [notice, setNotice] = useState("");
+  const [adding, setAdding] = useState(false);
   const toggleWishlist = async (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -31,9 +36,12 @@ function ProductCard({ product, wishlisted, refreshWishlist }) {
 
       if (response.ok) {
         refreshWishlist();
+      } else if (response.status === 401) {
+        navigate("/login");
       } else {
         const data = await response.json();
-        alert(data.message);
+        setNotice(response.status === 401 ? "Sign in to save favourites" : data.message || "Could not update wishlist");
+        window.setTimeout(() => setNotice(""), 2400);
       }
     } catch (err) {
       console.error(err);
@@ -45,6 +53,7 @@ function ProductCard({ product, wishlisted, refreshWishlist }) {
     e.stopPropagation();
 
     try {
+      setAdding(true);
       const response = await fetch(apiUrl("/api/cart"), {
         method: "POST",
         credentials: "include",
@@ -58,10 +67,13 @@ function ProductCard({ product, wishlisted, refreshWishlist }) {
       });
 
       const data = await response.json();
-      alert(data.message);
+      if (response.ok) { notifyCartUpdated(); setNotice("Added to your bag"); }
+      else if (response.status === 401) navigate("/login");
+      else setNotice(data.message || "Could not add item");
+      window.setTimeout(() => setNotice(""), 2400);
     } catch (err) {
-      console.error(err);
-    }
+      console.error(err); setNotice("Could not reach the store");
+    } finally { setAdding(false); }
   };
 
   return (
@@ -92,13 +104,14 @@ function ProductCard({ product, wishlisted, refreshWishlist }) {
 
           <p className="store-product-category">{product.category}</p>
 
-          <span className="store-product-price">Rs. {product.price}</span>
+          <span className="store-product-price">₹{Number(product.price).toLocaleString("en-IN")}</span>
         </div>
       </Link>
 
-      <button className="store-cart-btn" onClick={addToCart} type="button">
-        <FaShoppingCart aria-hidden="true" /> Add to Cart
+      <button className="store-cart-btn" onClick={addToCart} type="button" disabled={adding}>
+        <FaShoppingCart aria-hidden="true" /> {adding ? "Adding…" : "Add to bag"}
       </button>
+      {notice && <div className="product-card-notice" role="status">{notice}</div>}
     </article>
   );
 }

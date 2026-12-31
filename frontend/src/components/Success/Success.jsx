@@ -19,15 +19,15 @@ function Success() {
           </div>
 
           <p className="success-kicker">Order confirmed</p>
-          <h1>Payment Successful!</h1>
+          <h1>Your order is in!</h1>
 
           <p>
             Thank you for shopping with Mercart. Your order has been placed
-            successfully.
+            successfully. You’ll pay when it arrives.
           </p>
 
           {orderId && <h3>Order ID: #{orderId}</h3>}
-          {total !== undefined && <h4>Total Paid: Rs. {total}</h4>}
+          {total !== undefined && <h4>Order Total: ₹{Number(total).toLocaleString("en-IN")}</h4>}
 
           <div className="success-actions">
             <button onClick={() => navigate("/orders")} type="button">

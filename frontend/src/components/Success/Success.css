@@ -22,7 +22,7 @@
     height:100px;
     margin:auto;
     border-radius:50%;
-    background:#22c55e;
+    background:#37475a;
     color:white;
     font-size:42px;
     display:flex;
@@ -33,7 +33,7 @@
 
 .success-kicker{
     margin:0 0 8px;
-    color:#0f8a3c;
+    color:#37475a;
     font-size:14px;
     font-weight:800;
     text-transform:uppercase;

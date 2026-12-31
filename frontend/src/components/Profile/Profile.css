@@ -74,12 +74,12 @@
 }
 
 .edit-btn{
-    background:#2563eb;
+    background:#232f3e;
     color:#fff;
 }
 
 .edit-btn:hover{
-    background:#1d4ed8;
+    background:#131921;
 }
 
 @media(max-width:600px){

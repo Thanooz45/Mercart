@@ -244,9 +244,9 @@
 }
 
 .auth-message.success {
-    border: 1px solid #bbf7d0;
-    background: #f0fdf4;
-    color: #15803d;
+    border: 1px solid #697586;
+    background: #f3f4f6;
+    color: #37475a;
 }
 
 .auth-message.error {
@@ -269,7 +269,7 @@
     border: none;
     background: none;
     color: #e65f00;
-    font: inherit;
+    font: 'DM Sans',sans-serif;
     font-weight: 800;
     cursor: pointer;
 }

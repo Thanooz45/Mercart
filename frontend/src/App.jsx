@@ -16,6 +16,7 @@ import Orders from "./components/Orders/Orders";
 import OrderDetails from "./components/OrderDetails/OrderDetails";
 import Wishlist from "./components/Wishlist/Wishlist";
 import MobileBottomNav from "./components/MobileBottomNav/MobileBottomNav";
+import ShoppingAssistant from "./components/ShoppingAssistant/ShoppingAssistant";
 
 function App() {
   return (
@@ -24,38 +25,17 @@ function App() {
         <Routes>
 
           {/* Public Routes */}
-          <Route path="/" element={<Login />} />
+          <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
           {/* Protected Routes */}
 
-          <Route
-            path="/home"
-            element={
-              <ProtectedRoute>
-                <Home />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/home" element={<Home />} />
 
-          <Route
-            path="/products"
-            element={
-              <ProtectedRoute>
-                <Products />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/products" element={<Products />} />
 
-          <Route
-            path="/products/:id"
-            element={
-              <ProtectedRoute>
-                <ProductDetails />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/products/:id" element={<ProductDetails />} />
 
           <Route
             path="/cart"
@@ -141,6 +121,7 @@ function App() {
         </Routes>
 
         <MobileBottomNav />
+        <ShoppingAssistant />
       </>
     </BrowserRouter>
   );

@@ -48,7 +48,7 @@
 }
 
 .form-group input:focus{
-    border-color:#2563eb;
+    border-color:#232f3e;
     box-shadow:0 0 0 3px rgba(37,99,235,.15);
 }
 
@@ -80,12 +80,12 @@
 }
 
 .save-btn{
-    background:#2563eb;
+    background:#232f3e;
     color:#ffffff;
 }
 
 .save-btn:hover{
-    background:#1d4ed8;
+    background:#131921;
 }
 
 @media(max-width:600px){

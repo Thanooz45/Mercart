@@ -12,9 +12,11 @@ import {
 
 function MobileBottomNav() {
   const location = useLocation();
+  let signedIn = false;
+  try { signedIn = Boolean(JSON.parse(localStorage.getItem("user") || "null")); } catch { signedIn = false; }
   const hiddenRoutes = ["/", "/login", "/register"];
 
-  if (hiddenRoutes.includes(location.pathname)) {
+  if (hiddenRoutes.includes(location.pathname) || !signedIn) {
     return null;
   }
 

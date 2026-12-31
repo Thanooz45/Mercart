@@ -1,134 +1,46 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import { FaShoppingCart, FaStar } from "react-icons/fa";
-import Navbar from "../Navbar/Navbar";
+import { FaHeart, FaRegHeart, FaShoppingBag, FaTruck, FaShieldAlt } from "react-icons/fa";
+import Navbar, { notifyCartUpdated } from "../Navbar/Navbar";
 import { apiUrl } from "../../api";
+import ProductCard from "../Products/ProductCard";
 import "./ProductDetails.css";
 
 function ProductDetails() {
-  const { id } = useParams();
-  const navigate = useNavigate();
-  const location = useLocation();
-
+  const { id } = useParams(); const navigate = useNavigate(); const location = useLocation();
   const backPath = location.state?.from || "/products";
-
-  const backText =
-    backPath === "/wishlist"
-      ? "Back to Wishlist"
-      : backPath === "/cart"
-      ? "Back to Cart"
-      : "Back to Products";
-
-  const [product, setProduct] = useState(null);
-
+  const [product, setProduct] = useState(null); const [catalog, setCatalog] = useState([]); const [savedIds, setSavedIds] = useState([]); const [loading, setLoading] = useState(true); const [quantity, setQuantity] = useState(1); const [wishlisted, setWishlisted] = useState(false); const [working, setWorking] = useState(false); const [notice, setNotice] = useState("");
   useEffect(() => {
-    fetch(apiUrl(`/api/products/${id}`))
-      .then((res) => res.json())
-      .then((data) => setProduct(data))
-      .catch((err) => console.error(err));
+    fetch(apiUrl(`/api/products/${id}`)).then(async (res) => { if (!res.ok) throw new Error("This product is no longer available."); setProduct(await res.json()); }).catch(() => setProduct(false)).finally(() => setLoading(false));
+    fetch(apiUrl("/api/wishlist"), { credentials: "include" }).then((res) => res.ok ? res.json() : []).then((items) => setWishlisted(items.some((item) => String(item.productId) === String(id)))).catch(() => {});
+    fetch(apiUrl("/api/products")).then((res) => res.ok ? res.json() : []).then(setCatalog).catch(() => {});
   }, [id]);
-
-  const handleAddToCart = async () => {
-    try {
-      const res = await fetch(apiUrl("/api/cart"), {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          productId: product.id,
-          quantity: 1,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        alert(data.message);
-
-        if (res.status === 401) {
-          navigate("/login");
-        }
-
-        return;
-      }
-
-      alert(data.message);
-      navigate("/cart");
-    } catch (err) {
-      console.error(err);
-      alert("Something went wrong.");
-    }
+  const related = product && catalog.filter((item) => String(item.id) !== String(product.id) && item.category === product.category).concat(catalog.filter((item) => String(item.id) !== String(product.id) && item.category !== product.category)).slice(0, 4);
+  const refreshWishlist = async () => {
+    try { const response = await fetch(apiUrl("/api/wishlist"), { credentials: "include" }); if (response.ok) setSavedIds((await response.json()).map((item) => String(item.productId))); } catch {}
   };
-
-  if (!product) {
-    return (
-      <>
-        <Navbar />
-        <div className="product-details-page">
-          <h2 className="product-details-loading">Loading...</h2>
-        </div>
-      </>
-    );
-  }
-
-  return (
-    <>
-      <Navbar />
-
-      <main className="product-details-page">
-        <button
-          className="product-details-back"
-          onClick={() => navigate(backPath)}
-          type="button"
-        >
-          <span aria-hidden="true">&larr;</span> {backText}
-        </button>
-
-        <section className="product-details-shell">
-          <div className="product-details-image-panel">
-            <img src={product.image} alt={product.name} />
-          </div>
-
-          <div className="product-details-info">
-            <p className="product-details-category">{product.category}</p>
-
-            <h1>{product.name}</h1>
-
-            <div className="product-details-rating" aria-label="Rated 4.8 out of 5">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <FaStar key={star} aria-hidden="true" />
-              ))}
-              <span>(4.8)</span>
-            </div>
-
-            <h2>Rs. {product.price}</h2>
-
-            <p className="product-details-description">{product.description}</p>
-
-            <p className="product-details-stock">
-              Stock Available: {product.stock}
-            </p>
-
-            <div className="product-details-actions">
-              <button
-                className="product-details-cart"
-                onClick={handleAddToCart}
-                type="button"
-              >
-                <FaShoppingCart aria-hidden="true" /> Add to Cart
-              </button>
-
-              <button className="product-details-buy" type="button">
-                Buy Now
-              </button>
-            </div>
-          </div>
-        </section>
-      </main>
-    </>
-  );
+  useEffect(() => { refreshWishlist(); }, [id]);
+  const addToCart = async (goCheckout = false) => {
+    setWorking(true); setNotice("");
+    try {
+      const response = await fetch(apiUrl("/api/cart"), { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId: product.id, quantity }) });
+      const data = await response.json();
+      if (!response.ok) { if (response.status === 401) navigate("/login"); else setNotice(data.message || "Couldn’t add this item."); return; }
+      notifyCartUpdated();
+      if (goCheckout) navigate("/checkout"); else { setNotice("Added to your bag. Lovely choice!"); window.setTimeout(() => setNotice(""), 3000); }
+    } catch { setNotice("Couldn’t reach the store. Please try again."); }
+    finally { setWorking(false); }
+  };
+  const toggleWishlist = async () => {
+    setWorking(true);
+    try {
+      const response = await fetch(apiUrl(wishlisted ? `/api/wishlist/${product.id}` : "/api/wishlist"), { method: wishlisted ? "DELETE" : "POST", credentials: "include", headers: { "Content-Type": "application/json" }, ...(!wishlisted ? { body: JSON.stringify({ productId: product.id }) } : {}) });
+      if (response.status === 401) { navigate("/login"); return; }
+      if (response.ok) { setWishlisted(!wishlisted); setNotice(wishlisted ? "Removed from saved items" : "Saved to your wishlist"); window.setTimeout(() => setNotice(""), 2600); }
+    } finally { setWorking(false); }
+  };
+  if (loading) return <><Navbar/><main className="product-details-page"><p className="product-details-loading">Finding this product…</p></main></>;
+  if (!product) return <><Navbar/><main className="product-details-page product-not-found"><h1>We can’t find that one.</h1><button onClick={() => navigate("/products")}>Back to the collection</button></main></>;
+  return <><Navbar/><main className="product-details-page"><button className="product-details-back" onClick={() => navigate(backPath)} type="button">← Back to {backPath === "/wishlist" ? "saved items" : backPath === "/cart" ? "your bag" : "the collection"}</button><section className="product-details-shell"><div className="product-details-image-panel"><span className="details-photo-label">A MERCART FIND</span><img src={product.image} alt={product.name}/></div><div className="product-details-info"><p className="product-details-category">{product.category}</p><h1>{product.name}</h1><p className="product-details-description">{product.description || "A thoughtful find, picked for everyday living."}</p><div className="details-price-row"><strong>₹{Number(product.price).toLocaleString("en-IN")}</strong><span>Inclusive of all taxes</span></div><div className="product-details-quantity"><span>Quantity</span><div><button onClick={() => setQuantity((value) => Math.max(1, value - 1))} aria-label="Decrease quantity">−</button><b>{quantity}</b><button onClick={() => setQuantity((value) => value + 1)} aria-label="Increase quantity">+</button></div></div><div className="product-details-actions"><button className="product-details-cart" onClick={() => addToCart(false)} disabled={working}><FaShoppingBag/> Add to bag</button><button className="product-details-buy" onClick={() => addToCart(true)} disabled={working}>Buy now</button><button className="details-wishlist" onClick={toggleWishlist} disabled={working} aria-label={wishlisted ? "Remove from wishlist" : "Save to wishlist"}>{wishlisted ? <FaHeart/> : <FaRegHeart/>}</button></div>{notice && <p className="details-notice" role="status">{notice}</p>}<div className="product-details-benefits"><span><FaTruck/><b>Free delivery</b><small>On this order</small></span><span><FaShieldAlt/><b>Easy checkout</b><small>Cash on Delivery</small></span></div></div></section>{related?.length > 0 && <section className="related-products"><div className="section-heading"><div><span className="eyebrow">More to explore</span><h2>Customers also <em>liked.</em></h2><p>More thoughtful finds from Mercart.</p></div><button className="section-link" onClick={() => navigate(`/products?category=${encodeURIComponent(product.category)}`)}>More {product.category} <span aria-hidden="true">→</span></button></div><div className="products-grid">{related.map((item) => <ProductCard key={item.id} product={item} wishlisted={savedIds.includes(String(item.id))} refreshWishlist={refreshWishlist}/>)}</div></section>}</main></>;
 }
-
 export default ProductDetails;
