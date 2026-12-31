@@ -12,6 +12,8 @@ import "./Wishlist.css";
 function Wishlist() {
   const [wishlist, setWishlist] = useState([]);
   const [notice, setNotice] = useState("");
+  const [shareToken, setShareToken] = useState("");
+  const [sharing, setSharing] = useState(false);
   const navigate = useNavigate();
   const fetchWishlist = useCallback(async () => {
     try {
@@ -60,6 +62,39 @@ function Wishlist() {
       setNotice("Couldn’t reach the store.");
     }
   };
+  const createShare = async () => {
+    setSharing(true);
+    try {
+      const res = await fetch(apiUrl("/api/wishlist/share"), {
+        method: "POST",
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Couldn’t create a link.");
+      setShareToken(data.token);
+      setNotice("Share link created. Anyone with it can view these items.");
+    } catch (error) {
+      setNotice(error.message || "Couldn’t create a link.");
+    } finally {
+      setSharing(false);
+    }
+  };
+  const revokeShare = async () => {
+    try {
+      const res = await fetch(apiUrl(`/api/wishlist/share/${shareToken}`), {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Couldn’t revoke this link.");
+      setShareToken("");
+      setNotice("Share link revoked.");
+    } catch (error) {
+      setNotice(error.message);
+    }
+  };
+  const shareUrl = shareToken
+    ? `${window.location.origin}/shared/wishlist/${shareToken}`
+    : "";
   return (
     <>
       <Navbar />
@@ -76,7 +111,34 @@ function Wishlist() {
           <button onClick={() => navigate("/products")}>
             Explore more <FaArrowRight />
           </button>
+          <button
+            type="button"
+            onClick={createShare}
+            disabled={sharing || !wishlist.length}
+          >
+            {sharing ? "Creating link…" : "Create share link"}
+          </button>
         </div>
+        {shareUrl && (
+          <div className="wishlist-share">
+            <label htmlFor="wishlist-share-url">Read-only link</label>
+            <input id="wishlist-share-url" readOnly value={shareUrl} />
+            <button
+              type="button"
+              onClick={() =>
+                navigator.clipboard?.writeText(shareUrl).then(
+                  () => setNotice("Link copied."),
+                  () => setNotice("Copy the link from the field."),
+                )
+              }
+            >
+              Copy link
+            </button>
+            <button type="button" onClick={revokeShare}>
+              Revoke link
+            </button>
+          </div>
+        )}
         {notice && (
           <p className="wishlist-notice" role="status">
             {notice}

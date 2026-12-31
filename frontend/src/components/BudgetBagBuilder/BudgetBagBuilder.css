@@ -1,36 +1,269 @@
-.budget-builder { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr); align-items: start; gap: 22px; max-width: 1240px; margin: 0 auto; padding: 52px 24px; color: var(--ink-indigo); }
-.budget-builder-intro { display: grid; gap: 18px; min-width: 0; }
-.budget-builder-form-wrap, .budget-bag-editor { padding: 22px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); }
-.budget-builder-label { color: var(--leaf); font-size: 13px; font-weight: 700; }
-.budget-builder-form-wrap h2 { max-width: 680px; margin: 8px 0; color: var(--ink-indigo); font: 700 clamp(25px, 3vw, 36px)/1.08 "Bricolage Grotesque", sans-serif; }
-.budget-builder-form-wrap > p { max-width: 620px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
-.budget-builder-form { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 8px 12px; margin-top: 18px; }
-.budget-builder-form > label { align-self: end; color: var(--ink-indigo); font-size: 12px; font-weight: 700; }
-.budget-builder-form > label:nth-of-type(2) { grid-column: 2; grid-row: 1; }
-.budget-builder-form > input { grid-column: 1; }
-.budget-builder-form > input, .budget-input-wrap { width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 5px; background: var(--white); }
-.budget-builder-form > input { grid-row: 2; }
-.budget-input-wrap { grid-column: 2; grid-row: 2; display: flex; align-items: center; gap: 7px; color: var(--muted); }
-.budget-input-wrap input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; }
-.budget-builder-form > button { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 4px; padding: 0 14px; border: 0; border-radius: 5px; background: var(--ink-indigo); color: var(--white); font-weight: 700; cursor: pointer; }
-.budget-builder-form > button:disabled { opacity: .55; cursor: wait; }
-.budget-examples { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 14px; }
-.budget-examples > span { color: var(--muted); font-size: 11px; }
-.budget-examples button { padding: 7px 9px; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); color: var(--ink-indigo); font-size: 11px; cursor: pointer; }
-.budget-examples button:hover { border-color: var(--ink-indigo); }
-.budget-error { margin: 12px 0 0 !important; color: var(--chilli) !important; }
-.budget-notice { margin: 12px 0 0 !important; color: var(--leaf) !important; }
-.budget-bag-editor h3 { margin: 0 0 13px; color: var(--ink-indigo); font: 700 18px "Bricolage Grotesque", sans-serif; }
-.budget-edit-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 9px; padding: 12px 0; border-top: 1px solid var(--line); }
-.budget-edit-item { min-width: 0; }
-.budget-edit-item b, .budget-edit-item small { display: block; }
-.budget-edit-item b { font-size: 13px; }
-.budget-edit-item small { margin-top: 4px; color: var(--muted); font-size: 11px; }
-.budget-quantity { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; }
-.budget-quantity input { width: 52px; height: 34px; padding: 0 6px; border: 1px solid var(--line); border-radius: 4px; }
-.budget-swap { display: flex; align-items: center; gap: 5px; color: var(--muted); }
-.budget-swap select { max-width: 150px; height: 34px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); font-size: 11px; }
-.budget-remove { width: 34px; height: 34px; border: 0; border-radius: 4px; background: #fff1ee; color: var(--chilli); cursor: pointer; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-@media (max-width: 900px) { .budget-builder { grid-template-columns: 1fr; padding: 34px 22px; } .budget-builder .bill-panel { position: relative; top: auto; } }
-@media (max-width: 768px) { .budget-builder { padding: 25px 18px 32px; } .budget-builder-form-wrap, .budget-bag-editor { padding: 17px; } .budget-builder-form { grid-template-columns: 1fr; } .budget-builder-form > label:nth-of-type(2), .budget-input-wrap { grid-column: 1; grid-row: auto; } .budget-builder-form > input { grid-column: 1; grid-row: auto; } .budget-edit-row { grid-template-columns: minmax(0, 1fr) auto auto; } .budget-swap { grid-column: 1 / 3; } .budget-swap select { max-width: 220px; } .budget-remove { grid-column: 3; grid-row: 1; } .budget-builder .bill-panel { position: fixed; } }
+.budget-builder {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+  align-items: start;
+  gap: 22px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 52px 24px;
+  color: var(--ink-indigo);
+}
+.budget-builder-intro {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.budget-builder-form-wrap,
+.budget-bag-editor {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+}
+.budget-builder-label {
+  color: var(--leaf);
+  font-size: 13px;
+  font-weight: 700;
+}
+.budget-builder-form-wrap h2 {
+  max-width: 680px;
+  margin: 8px 0;
+  color: var(--ink-indigo);
+  font:
+    700 clamp(25px, 3vw, 36px)/1.08 "Bricolage Grotesque",
+    sans-serif;
+}
+@media (max-width: 768px) {
+  .budget-builder-form-wrap h2 {
+    overflow-wrap: anywhere;
+  }
+}
+.budget-builder-form-wrap > p {
+  max-width: 620px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.budget-builder-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  gap: 8px 12px;
+  margin-top: 18px;
+}
+.budget-builder-form > label {
+  align-self: end;
+  color: var(--ink-indigo);
+  font-size: 12px;
+  font-weight: 700;
+}
+.budget-builder-form > label:nth-of-type(2) {
+  grid-column: 2;
+  grid-row: 1;
+}
+.budget-builder-form > input {
+  grid-column: 1;
+}
+.budget-builder-form > input,
+.budget-input-wrap {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--white);
+}
+.budget-builder-form > input {
+  grid-row: 2;
+}
+.budget-input-wrap {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+}
+.budget-input-wrap input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+}
+.budget-builder-form > button {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--ink-indigo);
+  color: var(--white);
+  font-weight: 700;
+  cursor: pointer;
+}
+.budget-builder-form > button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.budget-examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+}
+.budget-examples > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.budget-examples button {
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--paper);
+  color: var(--ink-indigo);
+  font-size: 11px;
+  cursor: pointer;
+}
+.budget-examples button:hover {
+  border-color: var(--ink-indigo);
+}
+.budget-error {
+  margin: 12px 0 0 !important;
+  color: var(--chilli) !important;
+}
+.budget-notice {
+  margin: 12px 0 0 !important;
+  color: var(--leaf) !important;
+}
+.budget-bag-editor h3 {
+  margin: 0 0 13px;
+  color: var(--ink-indigo);
+  font:
+    700 18px "Bricolage Grotesque",
+    sans-serif;
+}
+.budget-edit-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.budget-edit-item {
+  min-width: 0;
+}
+.budget-edit-item b,
+.budget-edit-item small {
+  display: block;
+}
+.budget-edit-item b {
+  font-size: 13px;
+}
+.budget-edit-item small {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.budget-quantity {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.budget-quantity input {
+  width: 52px;
+  height: 34px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.budget-swap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+}
+.budget-swap select {
+  max-width: 150px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--white);
+  font-size: 11px;
+}
+.budget-remove {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 4px;
+  background: #fff1ee;
+  color: var(--chilli);
+  cursor: pointer;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 900px) {
+  .budget-builder {
+    grid-template-columns: 1fr;
+    padding: 34px 22px;
+  }
+  .budget-builder .bill-panel {
+    position: relative;
+    top: auto;
+  }
+}
+@media (max-width: 768px) {
+  .budget-builder {
+    padding: 25px 18px 32px;
+  }
+  .budget-builder-form-wrap,
+  .budget-bag-editor {
+    padding: 17px;
+  }
+  .budget-builder-form {
+    grid-template-columns: 1fr;
+  }
+  .budget-builder-form > label:nth-of-type(2),
+  .budget-input-wrap {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .budget-builder-form > input {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .budget-edit-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .budget-swap {
+    grid-column: 1 / 3;
+  }
+  .budget-swap select {
+    max-width: 220px;
+  }
+  .budget-remove {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .budget-builder .bill-panel {
+    position: fixed;
+  }
+}

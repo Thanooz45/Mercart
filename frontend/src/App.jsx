@@ -17,6 +17,8 @@ import OrderDetails from "./components/OrderDetails/OrderDetails";
 import Wishlist from "./components/Wishlist/Wishlist";
 import MobileBottomNav from "./components/MobileBottomNav/MobileBottomNav";
 import ShoppingAssistant from "./components/ShoppingAssistant/ShoppingAssistant";
+import SharedWishlist from "./components/SharedWishlist/SharedWishlist";
+import Admin from "./components/Admin/Admin";
 
 function App() {
   return (
@@ -27,6 +29,15 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/shared/wishlist/:token" element={<SharedWishlist />} />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute>
+                <Admin />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Protected Routes */}
 

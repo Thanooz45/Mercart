@@ -188,3 +188,22 @@
     height: 43px;
   }
 }
+.order-timeline {
+  margin: 22px 0;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #d8dce5;
+  border-radius: 12px;
+}
+.order-timeline p {
+  padding: 8px 0;
+  border-bottom: 1px solid #e2e5eb;
+}
+.order-timeline button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #c8371e;
+  color: #fff;
+  cursor: pointer;
+}

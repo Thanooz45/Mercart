@@ -25,6 +25,15 @@ function ProductDetails() {
   const [wishlisted, setWishlisted] = useState(false);
   const [working, setWorking] = useState(false);
   const [notice, setNotice] = useState("");
+  const [reviewData, setReviewData] = useState({
+    reviews: [],
+    count: 0,
+    average: 0,
+    canReview: false,
+  });
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewNotice, setReviewNotice] = useState("");
   useEffect(() => {
     fetch(apiUrl(`/api/products/${id}`))
       .then(async (res) => {
@@ -46,6 +55,41 @@ function ProductDetails() {
       .then(setCatalog)
       .catch(() => {});
   }, [id]);
+  const loadReviews = async () => {
+    try {
+      const response = await fetch(apiUrl(`/api/products/${id}/reviews`), {
+        credentials: "include",
+      });
+      if (response.ok) setReviewData(await response.json());
+    } catch {
+      setReviewNotice("Couldn’t load customer reviews.");
+    }
+  };
+  useEffect(() => {
+    loadReviews();
+  }, [id]);
+  const submitReview = async (event) => {
+    event.preventDefault();
+    setReviewNotice("");
+    try {
+      const response = await fetch(apiUrl(`/api/products/${id}/reviews`), {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rating: reviewRating, comment: reviewComment }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setReviewNotice(data.message || "Couldn’t submit your review.");
+        return;
+      }
+      setReviewComment("");
+      setReviewNotice("Your review was added.");
+      await loadReviews();
+    } catch {
+      setReviewNotice("Couldn’t reach the store.");
+    }
+  };
   const related =
     product &&
     catalog
@@ -250,6 +294,53 @@ function ProductDetails() {
               </span>
             </div>
           </div>
+        </section>
+        <section className="product-reviews" aria-labelledby="reviews-heading">
+          <h2 id="reviews-heading">Customer reviews</h2>
+          {reviewData.count ? (
+            <p>
+              Average {Number(reviewData.average).toFixed(1)} out of 5 from{" "}
+              {reviewData.count} {reviewData.count === 1 ? "review" : "reviews"}
+              .
+            </p>
+          ) : (
+            <p>No customer reviews yet.</p>
+          )}
+          {reviewData.reviews.map((review) => (
+            <article key={review.id}>
+              <b>Rating {review.rating} out of 5</b>
+              <p>{review.comment}</p>
+            </article>
+          ))}
+          {reviewData.canReview && (
+            <form onSubmit={submitReview}>
+              <label htmlFor="review-rating">Your rating</label>
+              <select
+                id="review-rating"
+                value={reviewRating}
+                onChange={(event) =>
+                  setReviewRating(Number(event.target.value))
+                }
+              >
+                {[5, 4, 3, 2, 1].map((rating) => (
+                  <option key={rating} value={rating}>
+                    {rating} out of 5
+                  </option>
+                ))}
+              </select>
+              <label htmlFor="review-comment">Your review</label>
+              <textarea
+                id="review-comment"
+                minLength={5}
+                maxLength={600}
+                required
+                value={reviewComment}
+                onChange={(event) => setReviewComment(event.target.value)}
+              />
+              <button type="submit">Submit review</button>
+            </form>
+          )}
+          {reviewNotice && <p role="status">{reviewNotice}</p>}
         </section>
         {related?.length > 0 && (
           <section className="related-products">

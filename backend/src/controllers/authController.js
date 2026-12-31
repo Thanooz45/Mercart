@@ -82,7 +82,7 @@ const login = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Login Successful",
-      user: { id: user.id, name: user.name, email: user.email },
+      user: { id: user.id, name: user.name, email: user.email, role: user.role || "customer" },
     });
   } catch (error) {
     console.error("Login failed:", error.message);
@@ -104,7 +104,7 @@ const logout = (req, res) => {
 const getProfile = async (req, res) => {
   try {
     const { rows } = await db.query(
-      "SELECT id, name, email FROM users WHERE id = $1",
+      "SELECT id, name, email, role FROM users WHERE id = $1",
       [req.user.id],
     );
     if (!rows.length) {

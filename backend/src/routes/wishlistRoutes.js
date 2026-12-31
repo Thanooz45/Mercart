@@ -5,9 +5,16 @@ const {
   addToWishlist,
   getWishlist,
   removeWishlist,
+  createWishlistShare,
+  revokeWishlistShare,
+  getSharedWishlist,
 } = require("../controllers/wishlistController");
 
 const authMiddleware = require("../middleware/authMiddleware");
+
+router.get("/shared/:token", getSharedWishlist);
+router.post("/share", authMiddleware, createWishlistShare);
+router.delete("/share/:token", authMiddleware, revokeWishlistShare);
 
 router.post("/", authMiddleware, addToWishlist);
 

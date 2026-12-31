@@ -330,3 +330,94 @@ test("bulk cart add rejects client-supplied prices before opening a transaction"
   );
   assert.equal(response.statusCode, 400);
 });
+
+test("admin authorization checks the current database role", async () => {
+  const adminMiddleware = require("../src/middleware/adminMiddleware");
+  const originalQuery = db.query;
+  const invoke = async (role) => {
+    db.query = async () => ({ rows: role ? [{ role }] : [] });
+    let nextCalled = false;
+    const res = responseRecorder();
+    await adminMiddleware({ user: { id: 7 } }, res, () => {
+      nextCalled = true;
+    });
+    return { res, nextCalled };
+  };
+  try {
+    const customer = await invoke("customer");
+    assert.equal(customer.res.statusCode, 403);
+    assert.equal(customer.nextCalled, false);
+    const admin = await invoke("admin");
+    assert.equal(admin.nextCalled, true);
+  } finally {
+    db.query = originalQuery;
+  }
+});
+
+test("review submission requires valid ratings and comments before database access", async () => {
+  const { createReview } = require("../src/controllers/reviewController");
+  const originalQuery = db.query;
+  let queried = false;
+  db.query = async () => {
+    queried = true;
+    return { rows: [], rowCount: 0 };
+  };
+  try {
+    const invalidRating = responseRecorder();
+    await createReview(
+      {
+        params: { productId: "3" },
+        body: { rating: 6, comment: "Long enough" },
+        user: { id: 2 },
+      },
+      invalidRating,
+    );
+    assert.equal(invalidRating.statusCode, 400);
+    const invalidComment = responseRecorder();
+    await createReview(
+      {
+        params: { productId: "3" },
+        body: { rating: 5, comment: "no" },
+        user: { id: 2 },
+      },
+      invalidComment,
+    );
+    assert.equal(invalidComment.statusCode, 400);
+    assert.equal(queried, false);
+  } finally {
+    db.query = originalQuery;
+  }
+});
+
+test("shared wishlist response exposes only public product fields", async () => {
+  const {
+    getSharedWishlist,
+  } = require("../src/controllers/wishlistController");
+  const originalQuery = db.query;
+  let calls = 0;
+  db.query = async () => {
+    calls += 1;
+    if (calls === 1) return { rows: [{ id: 9 }], rowCount: 1 };
+    return {
+      rows: [
+        {
+          productId: 4,
+          name: "Notebook",
+          price: "250.00",
+          image: "https://example.test/item.jpg",
+          category: "Books",
+        },
+      ],
+    };
+  };
+  try {
+    const res = responseRecorder();
+    res.set = () => res;
+    await getSharedWishlist({ params: { token: "a".repeat(43) } }, res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(Object.hasOwn(res.body.items[0], "userId"), false);
+    assert.equal(Object.hasOwn(res.body.items[0], "email"), false);
+  } finally {
+    db.query = originalQuery;
+  }
+});

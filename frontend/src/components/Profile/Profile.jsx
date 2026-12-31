@@ -63,6 +63,11 @@ const Profile = () => {
             >
               Edit Profile
             </button>
+            {user.role === "admin" && (
+              <button className="edit-btn" onClick={() => navigate("/admin")}>
+                Order desk
+              </button>
+            )}
           </div>
         </div>
       </div>

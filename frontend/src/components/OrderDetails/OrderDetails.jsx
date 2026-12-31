@@ -9,19 +9,45 @@ function OrderDetails() {
   const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [timeline, setTimeline] = useState([]);
+  const [notice, setNotice] = useState("");
+  const load = async () => {
+    const [orderRes, timelineRes] = await Promise.all([
+      fetch(apiUrl(`/api/orders/${id}`), { credentials: "include" }),
+      fetch(apiUrl(`/api/orders/${id}/timeline`), { credentials: "include" }),
+    ]);
+    if (orderRes.status === 401) {
+      navigate("/login");
+      return;
+    }
+    const data = await orderRes.json();
+    if (orderRes.ok) setItems(data);
+    else setNotice(data.message || "Couldn’t load this order.");
+    if (timelineRes.ok) setTimeline(await timelineRes.json());
+  };
   useEffect(() => {
-    fetch(apiUrl(`/api/orders/${id}`), { credentials: "include" })
-      .then(async (res) => {
-        if (res.status === 401) {
-          navigate("/login");
-          return;
-        }
-        const data = await res.json();
-        if (res.ok) setItems(data);
-      })
-      .catch(() => {})
+    load()
+      .catch(() => setNotice("Couldn’t reach the store."))
       .finally(() => setLoading(false));
   }, [id, navigate]);
+  const cancelOrder = async () => {
+    setNotice("");
+    try {
+      const response = await fetch(apiUrl(`/api/orders/${id}/cancel`), {
+        method: "POST",
+        credentials: "include",
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setNotice(data.message || "Couldn’t cancel this order.");
+        return;
+      }
+      setNotice("Order cancelled.");
+      await load();
+    } catch {
+      setNotice("Couldn’t reach the store.");
+    }
+  };
   const order = items[0];
   return (
     <>
@@ -55,6 +81,21 @@ function OrderDetails() {
                 <small>Payment: {order.payment_method}</small>
               </div>
               <strong>₹{Number(order.total).toLocaleString("en-IN")}</strong>
+            </section>
+            {notice && <p role="status">{notice}</p>}
+            <section className="order-timeline">
+              <h2>Order updates</h2>
+              {timeline.map((entry, index) => (
+                <p key={`${entry.status}-${index}`}>
+                  <b>{entry.status}</b> ·{" "}
+                  {new Date(entry.createdAt).toLocaleString("en-IN")}
+                </p>
+              ))}
+              {order.status === "Pending" && (
+                <button type="button" onClick={cancelOrder}>
+                  Cancel pending order
+                </button>
+              )}
             </section>
             <div className="order-detail-columns">
               <section className="order-products">

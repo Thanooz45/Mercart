@@ -1,4 +1,5 @@
 const db = require("../config/db");
+const { isPositiveIntegerId } = require("../validation");
 
 const placeOrder = async (req, res) => {
   const client = await db.connect();
@@ -15,11 +16,9 @@ const placeOrder = async (req, res) => {
       shipping.postalCode,
     ];
     if (requiredAddress.some((value) => !String(value || "").trim())) {
-      return res
-        .status(400)
-        .json({
-          message: "Complete the shipping address before placing your order",
-        });
+      return res.status(400).json({
+        message: "Complete the shipping address before placing your order",
+      });
     }
     if (paymentMethod !== "Cash on Delivery") {
       return res
@@ -58,6 +57,10 @@ const placeOrder = async (req, res) => {
         shipping.postalCode.trim(),
       ],
     );
+    await client.query(
+      "INSERT INTO order_status_history (order_id, status, changed_by) VALUES ($1, 'Pending', $2)",
+      [order.id, userId],
+    );
     for (const item of cartItems) {
       await client.query(
         "INSERT INTO order_items (order_id, product_id, quantity, price) VALUES ($1, $2, $3, $4)",
@@ -66,13 +69,11 @@ const placeOrder = async (req, res) => {
     }
     await client.query("DELETE FROM cart WHERE user_id = $1", [userId]);
     await client.query("COMMIT");
-    res
-      .status(201)
-      .json({
-        message: "Order placed successfully",
-        orderId: order.id,
-        total: totalAmount,
-      });
+    res.status(201).json({
+      message: "Order placed successfully",
+      orderId: order.id,
+      total: totalAmount,
+    });
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
     console.error(error);
@@ -114,4 +115,76 @@ const getOrderDetails = async (req, res) => {
   }
 };
 
-module.exports = { placeOrder, getMyOrders, getOrderDetails };
+const getOrderTimeline = async (req, res) => {
+  if (!isPositiveIntegerId(req.params.id)) {
+    return res
+      .status(400)
+      .json({ message: "Order ID must be a positive integer." });
+  }
+  try {
+    const order = await db.query(
+      "SELECT id FROM orders WHERE id = $1 AND user_id = $2",
+      [req.params.id, req.user.id],
+    );
+    if (!order.rowCount)
+      return res.status(404).json({ message: "Order not found." });
+    const { rows } = await db.query(
+      `SELECT status, created_at AS "createdAt" FROM order_status_history WHERE order_id = $1 ORDER BY created_at, id`,
+      [req.params.id],
+    );
+    return res.json(rows);
+  } catch (error) {
+    console.error("Order timeline lookup failed:", error.message);
+    return res.status(500).json({ message: "Could not load order history." });
+  }
+};
+
+const cancelPendingOrder = async (req, res) => {
+  if (!isPositiveIntegerId(req.params.id)) {
+    return res
+      .status(400)
+      .json({ message: "Order ID must be a positive integer." });
+  }
+  let client;
+  try {
+    client = await db.connect();
+    await client.query("BEGIN");
+    const { rows } = await client.query(
+      "SELECT id, status FROM orders WHERE id = $1 AND user_id = $2 FOR UPDATE",
+      [req.params.id, req.user.id],
+    );
+    if (!rows.length) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ message: "Order not found." });
+    }
+    if (rows[0].status !== "Pending") {
+      await client.query("ROLLBACK");
+      return res
+        .status(409)
+        .json({ message: "Only Pending orders can be cancelled." });
+    }
+    await client.query("UPDATE orders SET status = 'Cancelled' WHERE id = $1", [
+      req.params.id,
+    ]);
+    await client.query(
+      "INSERT INTO order_status_history (order_id, status, changed_by) VALUES ($1, 'Cancelled', $2)",
+      [req.params.id, req.user.id],
+    );
+    await client.query("COMMIT");
+    return res.json({ message: "Order cancelled." });
+  } catch (error) {
+    if (client) await client.query("ROLLBACK").catch(() => {});
+    console.error("Order cancellation failed:", error.message);
+    return res.status(500).json({ message: "Could not cancel this order." });
+  } finally {
+    client?.release();
+  }
+};
+
+module.exports = {
+  placeOrder,
+  getMyOrders,
+  getOrderDetails,
+  getOrderTimeline,
+  cancelPendingOrder,
+};

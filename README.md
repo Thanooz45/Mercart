@@ -51,6 +51,14 @@ The Vercel rewrite sends `/api/*` to the Render backend through the storefront o
 
 Run `backend/schema.sql` in the Neon SQL Editor once to create the tables and sample catalog. It is safe to rerun: it adds missing columns, protects order history from product deletion, and inserts 32 marked sample products by name and category without removing existing products. The original demo products are marked as samples too.
 
+The same schema also adds wishlist sharing, order status history, and product review tables. Customer reviews are accepted only for products in an order marked `Delivered`. To grant the order desk to an existing account, run this in the Neon SQL Editor after replacing the email with that account's email:
+
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'your-existing-account@example.com';
+```
+
+The `/admin` page checks that role against the database on every request. Do not grant the role to an account you do not control.
+
 ## Run locally
 
 Create `backend/.env` from `backend/.env.example`, then set `DATABASE_URL`, `JWT_SECRET`, and `GROQ_API_KEY`. Keep `.env` files private and do not commit them.

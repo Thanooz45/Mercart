@@ -1,0 +1,40 @@
+.admin-page {
+  max-width: 1000px;
+  margin: auto;
+  padding: 32px 20px 110px;
+}
+.admin-orders {
+  display: grid;
+  gap: 12px;
+}
+.admin-orders article {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #d8dce5;
+  border-radius: 12px;
+}
+.admin-orders h2 {
+  margin: 0;
+}
+.admin-orders p {
+  margin: 0.45rem 0;
+}
+.admin-orders label {
+  display: grid;
+  gap: 6px;
+}
+.admin-orders select {
+  padding: 10px;
+  border: 1px solid #aab0be;
+  border-radius: 8px;
+}
+@media (max-width: 600px) {
+  .admin-orders article {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
