@@ -15,37 +15,25 @@ Mercart is a full stack ecommerce app with a React/Vite storefront and an Expres
 - Chat assistant: Groq chat completions
 - Hosting: Vercel (frontend) and Render (backend)
 
-## Deploy the backend to Render
+## Deploy to Render and Vercel
 
-Create or update a Render Web Service using the `backend` directory as its root.
+The repository includes a Render Blueprint at `render.yaml`. In Render, create a Blueprint Instance from this repository. It creates a Node web service rooted at `backend`, installs from the lockfile, starts with `npm start`, and checks `/ping`. Set the Blueprint's prompted environment values:
 
-- Build command: `npm install`
-- Start command: `npm start`
-- Environment: `NODE_ENV=production`
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | Neon PostgreSQL connection string |
+| `CLIENT_ORIGIN` | Exact Vercel site origin, such as `https://mercart-pi.vercel.app` (no trailing slash) |
+| `GROQ_API_KEY` | Your Groq API key; optional if you want the local assistant fallback |
 
-Set these environment variables in Render:
+Render generates `JWT_SECRET` and sets production mode and the JWT expiry. Render supplies `PORT`. Keep the database URL and API key in Render's environment settings; do not put them in frontend variables.
 
-| Variable         | Value                                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------------ |
-| `DATABASE_URL`   | Neon PostgreSQL connection string (use the rotated password if an earlier one was exposed) |
-| `CLIENT_ORIGIN`  | `https://mercart-pi.vercel.app`                                                            |
-| `JWT_SECRET`     | A long, random secret                                                                      |
-| `JWT_EXPIRES_IN` | `1d`                                                                                       |
-| `GROQ_API_KEY`   | Your Groq API key                                                                          |
-| `GROQ_MODEL`     | `openai/gpt-oss-120b`                                                                      |
+For Vercel, import this repository and set the project Root Directory to `frontend`. Use the Vite preset, `npm run build`, and `dist`. Add this environment variable in Vercel for Production (and Preview if you want previews to use the API):
 
-Render provides `PORT`; leave it unset. The old `DB_HOST`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` settings are not used by this PostgreSQL version.
+| Variable | Value |
+| --- | --- |
+| `BACKEND_URL` | The public Render service URL, such as `https://mercart-api.onrender.com` (no trailing slash) |
 
-## Deploy the frontend to Vercel
-
-Keep the existing Vercel project and set its Root Directory to `frontend`.
-
-- Framework preset: Vite
-- Build command: `npm run build`
-- Output directory: `dist`
-- Environment variable: `BACKEND_URL=https://<your-render-service>.onrender.com`
-
-The Vercel rewrite sends `/api/*` to the Render backend through the storefront origin, so leave `VITE_API_BASE_URL` unset. Set `BACKEND_URL` to the public URL shown for the Render service, then redeploy the frontend. The backend's `CLIENT_ORIGIN` must match the Vercel site URL exactly, without a trailing slash.
+Redeploy Vercel after setting the variable. Vercel proxies `/api/*` to Render under the storefront origin, which keeps authentication cookies same-origin in the browser. The Render `CLIENT_ORIGIN` setting must exactly match the deployed Vercel origin. `frontend/vercel.json` also sends client-side routes to the Vite entry point so refreshes on routes such as `/products` work.
 
 ## Neon database
 
@@ -61,7 +49,7 @@ The `/admin` page checks that role against the database on every request. Do not
 
 ## Run locally
 
-Create `backend/.env` from `backend/.env.example`, then set `DATABASE_URL`, `JWT_SECRET`, and `GROQ_API_KEY`. Keep `.env` files private and do not commit them.
+Create `backend/.env` from `backend/.env.example`, then set `DATABASE_URL`, `JWT_SECRET`, and optionally `GROQ_API_KEY`. Keep `.env` files private and do not commit them.
 
 Start the API:
 

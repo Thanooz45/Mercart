@@ -2,6 +2,9 @@
   "name": "mercart",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20 <23"
+  },
   "dependencies": {
     "js-cookie": "^3.0.8",
     "react": "^18.2.0",
